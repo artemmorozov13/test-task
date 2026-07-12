@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package consumer;
+
+service ConsumerService {
+  rpc CreateConsumer(CreateConsumerRequest) returns (ConsumerResponse);
+  rpc UpdateConsumer(UpdateConsumerRequest) returns (ConsumerResponse);
+  rpc GetConsumer(GetConsumerRequest) returns (ConsumerResponse);
+  rpc SearchConsumers(SearchConsumersRequest) returns (ConsumerListResponse);
+}
+
+message Consumer {
+  string id = 1;
+  string full_name = 2;
+  string phone = 3;
+  string normalized_phone = 4;
+  optional string passport_number = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}
+
+message CreateConsumerRequest {
+  string full_name = 1;
+  string phone = 2;
+  optional string passport_number = 3;
+}
+
+message UpdateConsumerRequest {
+  string id = 1;
+  string full_name = 2;
+  string phone = 3;
+  optional string passport_number = 4;
+}
+
+message GetConsumerRequest {
+  string id = 1;
+}
+
+message SearchConsumersRequest {
+  string query = 1;
+  int32 limit = 2;
+}
+
+message ConsumerResponse {
+  Consumer consumer = 1;
+}
+
+message ConsumerListResponse {
+  repeated Consumer consumers = 1;
+}

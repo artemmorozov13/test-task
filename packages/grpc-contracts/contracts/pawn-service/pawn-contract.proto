@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package pawn;
+
+service PawnService {
+  rpc ListTariffs(ListTariffsRequest) returns (TariffListResponse);
+  rpc CreatePledge(CreatePledgeRequest) returns (PledgeResponse);
+  rpc ListPledges(ListPledgesRequest) returns (PledgeListResponse);
+  rpc ListActiveClientPledges(ListActiveClientPledgesRequest) returns (PledgeListResponse);
+  rpc PreviewRedemption(PreviewRedemptionRequest) returns (RedemptionCalculationResponse);
+  rpc RedeemPledge(RedeemPledgeRequest) returns (RedemptionResponse);
+}
+
+message Tariff {
+  string id = 1;
+  string name = 2;
+  int32 base_period_days = 3;
+  string base_interest_rate = 4;
+  optional int32 overdue_period_days = 5;
+  string overdue_daily_interest_rate = 6;
+}
+
+message ListTariffsRequest {}
+
+message TariffListResponse {
+  repeated Tariff tariffs = 1;
+}
+
+message CreatePledgeItemRequest {
+  string category_id = 1;
+  string name = 2;
+  string characteristics_json = 3;
+  string appraised_amount = 4;
+  optional string catalog_item_id = 5;
+}
+
+message CreatePledgeRequest {
+  string tariff_id = 1;
+  string client_id = 2;
+  optional string created_date = 3;
+  repeated CreatePledgeItemRequest items = 4;
+}
+
+message PledgeItem {
+  string id = 1;
+  string category_id = 2;
+  string category_code = 3;
+  string category_name = 4;
+  string name = 5;
+  string characteristics_json = 6;
+  string appraised_amount = 7;
+  optional string catalog_item_id = 8;
+}
+
+message Pledge {
+  string id = 1;
+  string client_id = 2;
+  string tariff_id = 3;
+  string created_date = 4;
+  string base_period_end_date = 5;
+  string principal_amount = 6;
+  string status = 7;
+  repeated PledgeItem items = 8;
+  string consumer_full_name = 9;
+  string consumer_phone = 10;
+  optional string consumer_passport_number = 11;
+  optional Redemption redemption = 12;
+}
+
+message PledgeResponse {
+  Pledge pledge = 1;
+}
+
+message ListActiveClientPledgesRequest {
+  string client_id = 1;
+}
+
+message ListPledgesRequest {}
+
+message PledgeListResponse {
+  repeated Pledge pledges = 1;
+}
+
+message PreviewRedemptionRequest {
+  string pledge_id = 1;
+  optional string redemption_date = 2;
+}
+
+message RedeemPledgeRequest {
+  string pledge_id = 1;
+  optional string redemption_date = 2;
+}
+
+message RedemptionCalculationResponse {
+  string pledge_id = 1;
+  string redemption_date = 2;
+  string principal_amount = 3;
+  string base_interest_amount = 4;
+  string overdue_interest_amount = 5;
+  int32 overdue_days = 6;
+  string total_amount = 7;
+  string total_interest_amount = 8;
+}
+
+message Redemption {
+  string id = 1;
+  string pledge_id = 2;
+  string redemption_date = 3;
+  string principal_amount = 4;
+  string base_interest_amount = 5;
+  string overdue_interest_amount = 6;
+  int32 overdue_days = 7;
+  string total_amount = 8;
+  string tariff_snapshot_json = 9;
+  string created_at = 10;
+  string total_interest_amount = 11;
+}
+
+message RedemptionResponse {
+  Redemption redemption = 1;
+}

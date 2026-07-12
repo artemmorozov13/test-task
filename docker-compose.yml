@@ -1,0 +1,138 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pawn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pawn
+      POSTGRES_USER: pawn
+      POSTGRES_PASSWORD: pawn
+    ports:
+      - "5432:5432"
+    volumes:
+      - pawn-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pawn -d pawn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - pawn-network
+
+  pledge-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: pledge-service
+    container_name: pawn-pledge-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PAWN_SERVICE_URL: 0.0.0.0:50058
+      CATALOG_SERVICE_URL: catalog-service:50059
+      CONSUMER_SERVICE_URL: consumers-service:50060
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: pawn
+      POSTGRES_PASSWORD: pawn
+      POSTGRES_DB: pawn
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+      consumers-service:
+        condition: service_started
+    ports:
+      - "50058:50058"
+    networks:
+      - pawn-network
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: catalog-service
+    container_name: pawn-catalog-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      CATALOG_SERVICE_URL: 0.0.0.0:50059
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: pawn
+      POSTGRES_PASSWORD: pawn
+      POSTGRES_DB: pawn
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "50059:50059"
+    networks:
+      - pawn-network
+
+  consumers-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: consumers-service
+    container_name: pawn-consumers-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      CONSUMER_SERVICE_URL: 0.0.0.0:50060
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: pawn
+      POSTGRES_PASSWORD: pawn
+      POSTGRES_DB: pawn
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "50060:50060"
+    networks:
+      - pawn-network
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: gateway
+    container_name: pawn-gateway
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PAWN_SERVICE_URL: pledge-service:50058
+      CATALOG_SERVICE_URL: catalog-service:50059
+      CONSUMER_SERVICE_URL: consumers-service:50060
+    depends_on:
+      - pledge-service
+      - catalog-service
+      - consumers-service
+    ports:
+      - "3000:3000"
+    networks:
+      - pawn-network
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: client
+    container_name: pawn-client
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "5173:80"
+    networks:
+      - pawn-network
+
+networks:
+  pawn-network:
+    driver: bridge
+
+volumes:
+  pawn-postgres-data:

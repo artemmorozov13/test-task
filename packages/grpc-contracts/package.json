@@ -1,0 +1,41 @@
+{
+  "name": "grpc-contracts",
+  "version": "1.0.0",
+  "description": "Shared gRPC contracts and types",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "gen:proto": "./scripts/gen-proto.sh",
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc && mkdir -p dist/contracts && cp -r contracts/* dist/contracts/",
+    "prepublish": "pnpm run gen:proto && pnpm run build"
+  },
+  "files": [
+    "dist",
+    "contracts",
+    "scripts"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.11.0",
+    "@grpc/grpc-js": "^1.14.3",
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/microservices": "^10.4.20",
+    "long": "^5.3.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/long": "^5.0.0",
+    "@types/protobufjs": "^6.0.0",
+    "google-proto-files": "^4.2.0",
+    "protobufjs": "^8.0.0",
+    "ts-proto": "^1.181.2",
+    "typescript": "^5.9.3"
+  }
+}

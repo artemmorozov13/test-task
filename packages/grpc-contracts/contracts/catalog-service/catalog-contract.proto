@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package catalog;
+
+service CatalogService {
+  rpc CreateCatalogSection(CreateCatalogSectionRequest) returns (CatalogSectionResponse);
+  rpc ListCatalogSections(ListCatalogSectionsRequest) returns (CatalogSectionListResponse);
+  rpc CreateItemCategory(CreateItemCategoryRequest) returns (ItemCategoryResponse);
+  rpc GetItemCategory(GetItemCategoryRequest) returns (ItemCategoryResponse);
+  rpc ListItemCategories(ListItemCategoriesRequest) returns (ItemCategoryListResponse);
+  rpc ValidateItemCharacteristics(ValidateItemCharacteristicsRequest) returns (ValidateItemCharacteristicsResponse);
+  rpc CreateCatalogItem(CreateCatalogItemRequest) returns (CatalogItemResponse);
+  rpc GetCatalogItem(GetCatalogItemRequest) returns (CatalogItemResponse);
+  rpc ListCatalogItems(ListCatalogItemsRequest) returns (CatalogItemListResponse);
+}
+
+message CatalogSection {
+  string id = 1;
+  string name = 2;
+  string code = 3;
+}
+
+message CreateCatalogSectionRequest {
+  string name = 1;
+  string code = 2;
+}
+
+message ListCatalogSectionsRequest {}
+
+message CatalogSectionResponse {
+  CatalogSection section = 1;
+}
+
+message CatalogSectionListResponse {
+  repeated CatalogSection sections = 1;
+}
+
+message CharacteristicDefinition {
+  string code = 1;
+  string name = 2;
+  string type = 3;
+  bool required = 4;
+  repeated string enum_values = 5;
+}
+
+message ItemCategory {
+  string id = 1;
+  string section_id = 2;
+  string section_code = 3;
+  string section_name = 4;
+  optional string parent_id = 5;
+  string name = 6;
+  string code = 7;
+  repeated CharacteristicDefinition characteristics = 8;
+}
+
+message CreateItemCategoryRequest {
+  string section_id = 1;
+  optional string parent_id = 2;
+  string name = 3;
+  string code = 4;
+  repeated CharacteristicDefinition characteristics = 5;
+}
+
+message GetItemCategoryRequest {
+  string id = 1;
+}
+
+message ListItemCategoriesRequest {}
+
+message ItemCategoryResponse {
+  ItemCategory category = 1;
+}
+
+message ItemCategoryListResponse {
+  repeated ItemCategory categories = 1;
+}
+
+message ValidateItemCharacteristicsRequest {
+  string category_id = 1;
+  string characteristics_json = 2;
+}
+
+message ValidateItemCharacteristicsResponse {
+  bool valid = 1;
+  ItemCategory category = 2;
+}
+
+message CatalogItem {
+  string id = 1;
+  string section_id = 2;
+  string section_code = 3;
+  string section_name = 4;
+  string category_id = 5;
+  string category_code = 6;
+  string category_name = 7;
+  optional string subcategory_id = 8;
+  optional string subcategory_code = 9;
+  optional string subcategory_name = 10;
+  string name = 11;
+  string characteristics_json = 12;
+  string created_at = 13;
+  string updated_at = 14;
+}
+
+message CreateCatalogItemRequest {
+  string category_id = 1;
+  string name = 2;
+  string characteristics_json = 3;
+}
+
+message GetCatalogItemRequest {
+  string id = 1;
+}
+
+message ListCatalogItemsRequest {
+  optional string category_id = 1;
+  int32 limit = 2;
+}
+
+message CatalogItemResponse {
+  CatalogItem item = 1;
+}
+
+message CatalogItemListResponse {
+  repeated CatalogItem items = 1;
+}

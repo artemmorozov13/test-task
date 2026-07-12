@@ -1,0 +1,16 @@
+{
+  "name": "pawn-backend",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "gateway:dev": "pnpm --filter gateway start:dev",
+    "client:dev": "pnpm --filter client dev",
+    "build:client": "pnpm --filter client build",
+    "build:contracts": "pnpm --filter grpc-contracts gen:proto && pnpm --filter grpc-contracts build",
+    "build:services": "pnpm --filter consumers-service build && pnpm --filter catalog-service build && pnpm --filter pledge-service build && pnpm --filter gateway build"
+  }
+}
