@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+**/dist/
+**/node_modules/
+*.tsbuildinfo
+
+apps/*/pnpm-lock.yaml
+packages/*/pnpm-lock.yaml
